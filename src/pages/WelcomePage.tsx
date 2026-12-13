@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
@@ -10,6 +10,7 @@ import {
   Sparkles,
   Star,
   TreePine,
+  UserPlus,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -36,6 +37,7 @@ export function WelcomePage() {
     loading,
     error,
     login,
+    register,
     refreshBootstrap,
     showToast,
   } = useApp();
@@ -43,6 +45,12 @@ export function WelcomePage() {
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<PublicEmployee | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [registerFullName, setRegisterFullName] = useState('');
+  const [registerPosition, setRegisterPosition] = useState('');
+  const [registerAbout, setRegisterAbout] = useState('');
+  const [registering, setRegistering] = useState(false);
+  const [registerError, setRegisterError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (!bootstrap) return [];
@@ -130,6 +138,36 @@ export function WelcomePage() {
       behavior: 'smooth',
       block: 'start',
     });
+  };
+
+  const openRegister = () => {
+    setRegisterFullName('');
+    setRegisterPosition('');
+    setRegisterAbout('');
+    setRegisterError(null);
+    setRegisterOpen(true);
+  };
+
+  const handleRegister = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (registerFullName.trim().length < 2) {
+      setRegisterError('Укажите имя и фамилию.');
+      return;
+    }
+    setRegistering(true);
+    setRegisterError(null);
+    try {
+      await register({
+        fullName: registerFullName,
+        position: registerPosition,
+        about: registerAbout,
+      });
+      navigate('/');
+    } catch (err) {
+      setRegisterError(getErrorMessage(err));
+    } finally {
+      setRegistering(false);
+    }
   };
 
   return (
@@ -277,11 +315,28 @@ export function WelcomePage() {
             </div>
           </div>
 
+          <div className="welcome__register-row">
+            <span className="hint">
+              Впервые здесь? Создайте профиль — это займёт минуту. Фото можно
+              добавить позже, а пока будет аватар с инициалами.
+            </span>
+            <button
+              type="button"
+              className="btn btn--small btn--ghost"
+              onClick={openRegister}
+              disabled={phase === 'finished' || phase === 'finale'}
+            >
+              <UserPlus size={14} aria-hidden="true" />
+              {phase === 'finished' || phase === 'finale'
+                ? 'Регистрация закрыта'
+                : 'Зарегистрироваться'}
+            </button>
+          </div>
+
           <div className="picker-grid">
             {filtered.length === 0 ? (
               <div className="picker-empty">
-                Никого не нашли. Попробуйте другое имя или обратитесь к
-                администратору.
+                Никого не нашли. Попробуйте другое имя или зарегистрируйтесь.
               </div>
             ) : (
               filtered.map((employee) => (
@@ -383,6 +438,99 @@ export function WelcomePage() {
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        open={registerOpen}
+        onClose={() => {
+          if (!registering) setRegisterOpen(false);
+        }}
+        title="Новый участник"
+        subtitle="Создайте профиль — он сразу появится в списке коллег."
+      >
+        <form className="give-form" onSubmit={handleRegister}>
+          <div className="field">
+            <label className="field__label" htmlFor="register-name">
+              Имя и фамилия
+            </label>
+            <input
+              id="register-name"
+              className="input"
+              value={registerFullName}
+              onChange={(event) => setRegisterFullName(event.target.value)}
+              maxLength={120}
+              placeholder="Например: Анна Морозова"
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label className="field__label" htmlFor="register-position">
+              Должность
+            </label>
+            <input
+              id="register-position"
+              className="input"
+              value={registerPosition}
+              onChange={(event) => setRegisterPosition(event.target.value)}
+              maxLength={120}
+              placeholder="Например: продуктовый дизайнер"
+            />
+          </div>
+
+          <div className="field">
+            <label className="field__label" htmlFor="register-about">
+              О себе
+              <span className="field__counter">{registerAbout.length} / 300</span>
+            </label>
+            <textarea
+              id="register-about"
+              className="textarea"
+              value={registerAbout}
+              onChange={(event) => setRegisterAbout(event.target.value)}
+              maxLength={300}
+              rows={3}
+              placeholder="Короткая фраза, которая помогает узнать вас"
+            />
+          </div>
+
+          <div className="note">
+            <UserPlus size={14} aria-hidden="true" />
+            <span>
+              Используйте имя, по которому вас знают коллеги. Пожалуйста, не
+              создавайте профили за других — для этого есть администратор.
+            </span>
+          </div>
+
+          {registerError && (
+            <div className="alert alert--error" role="alert">
+              {registerError}
+            </div>
+          )}
+
+          <div className="form-actions">
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => setRegisterOpen(false)}
+              disabled={registering}
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={registering}
+            >
+              {registering ? (
+                <span className="spinner" aria-hidden="true" />
+              ) : (
+                <UserPlus size={15} aria-hidden="true" />
+              )}
+              Создать профиль
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

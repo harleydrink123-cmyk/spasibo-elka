@@ -18,6 +18,7 @@ import type {
   PublicBootstrap,
   PublicEmployee,
   RatingEntry,
+  RegisterEmployeeInput,
   Settings,
   Thanks,
   UpdateProfileInput,
@@ -543,6 +544,46 @@ export const localApi: AppApi = {
     const employee = requireActiveEmployee(db, employeeId);
     employee.position = input.position.trim().slice(0, 120);
     employee.about = input.about.trim().slice(0, 300);
+    saveDb(db);
+    return toPublicEmployee(employee);
+  },
+
+  async registerEmployee(input: RegisterEmployeeInput): Promise<PublicEmployee> {
+    await delay(120);
+    const db = loadDb();
+    const phase = getPhase(db.settings);
+    if (phase === 'finale') {
+      throw new Error('Игра завершена: новые профили больше не создаются.');
+    }
+    if (phase === 'finished') {
+      throw new Error('Приём новых участников завершён.');
+    }
+
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2) throw new Error('Укажите имя и фамилию.');
+    if (fullName.length > 120) {
+      throw new Error('Слишком длинное имя (максимум 120 символов).');
+    }
+    if (findDuplicateName(db, fullName)) {
+      throw new Error(
+        'Сотрудник с таким именем уже есть. Добавьте отчество или обратитесь к администратору.',
+      );
+    }
+
+    const maxOrder = db.employees.reduce(
+      (max, employee) => Math.max(max, employee.sortOrder),
+      0,
+    );
+    const employee: DemoEmployee = {
+      id: newId(),
+      fullName,
+      position: input.position.trim().slice(0, 120),
+      about: input.about.trim().slice(0, 300),
+      photoUrl: null,
+      isActive: true,
+      sortOrder: maxOrder + 1,
+    };
+    db.employees.push(employee);
     saveDb(db);
     return toPublicEmployee(employee);
   },

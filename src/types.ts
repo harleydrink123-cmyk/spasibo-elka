@@ -159,6 +159,12 @@ export interface UpdateProfileInput {
   about: string;
 }
 
+export interface RegisterEmployeeInput {
+  fullName: string;
+  position: string;
+  about: string;
+}
+
 export interface AdminEmployee extends PublicEmployee {
   isActive: boolean;
   sortOrder: number;
@@ -226,5 +232,6 @@ export interface AppApi {
     employeeId: string,
     input: UpdateProfileInput,
   ): Promise<PublicEmployee>;
+  registerEmployee(input: RegisterEmployeeInput): Promise<PublicEmployee>;
   admin: AdminApi;
 }

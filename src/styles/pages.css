@@ -197,6 +197,23 @@
   line-height: 1.55;
 }
 
+.welcome__register-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border: 1px dashed var(--line-gold);
+  border-radius: 13px;
+  background: rgba(245, 197, 107, 0.04);
+}
+
+.welcome__register-row .hint {
+  max-width: 640px;
+}
+
 .welcome__search {
   position: relative;
   width: min(280px, 100%);

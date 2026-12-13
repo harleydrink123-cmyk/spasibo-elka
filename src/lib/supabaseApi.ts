@@ -13,6 +13,7 @@ import type {
   ProfileData,
   PublicBootstrap,
   PublicEmployee,
+  RegisterEmployeeInput,
   Settings,
   UpdateProfileInput,
   WallParams,
@@ -273,6 +274,20 @@ export const supabaseApi: AppApi = {
       p_about: input.about,
     });
     if (error) fail(error, 'Не удалось обновить профиль.');
+    if (!data) throw new Error('Пустой ответ сервера.');
+    return data as PublicEmployee;
+  },
+
+  async registerEmployee(
+    input: RegisterEmployeeInput,
+  ): Promise<PublicEmployee> {
+    const client = requireSupabase();
+    const { data, error } = await client.rpc('register_employee', {
+      p_full_name: input.fullName,
+      p_position: input.position,
+      p_about: input.about,
+    });
+    if (error) fail(error, 'Не удалось создать профиль.');
     if (!data) throw new Error('Пустой ответ сервера.');
     return data as PublicEmployee;
   },
