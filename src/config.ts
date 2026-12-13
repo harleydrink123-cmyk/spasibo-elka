@@ -8,7 +8,22 @@ export const SUPABASE_ANON_KEY = rawKey?.trim() || '';
 
 export const IS_SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-export const API_MODE: ApiMode = IS_SUPABASE_CONFIGURED ? 'supabase' : 'demo';
+function isDemoRequested(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (new URLSearchParams(window.location.search).get('demo') === '1') {
+      return true;
+    }
+    return window.location.hash.includes('demo=1');
+  } catch {
+    return false;
+  }
+}
+
+export const DEMO_REQUESTED = isDemoRequested();
+
+export const API_MODE: ApiMode =
+  IS_SUPABASE_CONFIGURED && !DEMO_REQUESTED ? 'supabase' : 'demo';
 
 export const IS_DEMO = API_MODE === 'demo';
 
