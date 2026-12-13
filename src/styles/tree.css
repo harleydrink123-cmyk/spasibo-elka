@@ -1,0 +1,166 @@
+.gratitude-tree {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+.gratitude-tree__sway {
+  transform-box: view-box;
+  transform-origin: 50% 92%;
+  animation: tree-sway 11s ease-in-out infinite;
+}
+
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-0.25deg);
+  }
+  50% {
+    transform: rotate(0.35deg);
+  }
+}
+
+.gratitude-tree__aura {
+  transition: opacity 0.8s ease;
+}
+
+.gratitude-tree__ground {
+  opacity: 0.7;
+}
+
+.tree-tier {
+  transition: filter 0.8s ease;
+}
+
+.tree-garland {
+  fill: none;
+  stroke: rgba(245, 197, 107, 0.48);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 17;
+  filter: drop-shadow(0 0 4px rgba(245, 197, 107, 0.5));
+  transition: opacity 0.8s ease;
+}
+
+.tree-garland--ice {
+  stroke: rgba(191, 230, 255, 0.42);
+  filter: drop-shadow(0 0 4px rgba(191, 230, 255, 0.4));
+}
+
+.tree-bulb {
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease;
+}
+
+.tree-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease;
+}
+
+.tree-star--lit {
+  animation: star-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes star-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(255, 230, 168, 0.8));
+  }
+  50% {
+    opacity: 0.86;
+    filter: drop-shadow(0 0 26px rgba(255, 230, 168, 1));
+  }
+}
+
+.tree-ornament {
+  cursor: pointer;
+  outline: none;
+}
+
+.tree-ornament__scale {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: ornament-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tree-ornament:hover .tree-ornament__scale,
+.tree-ornament:focus-visible .tree-ornament__scale {
+  transform: scale(1.18);
+}
+
+.tree-ornament__focus-ring {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 1.6;
+  stroke-dasharray: 3 3;
+}
+
+.tree-ornament:focus-visible .tree-ornament__focus-ring {
+  opacity: 1;
+}
+
+.tree-ornament--decorative {
+  cursor: default;
+  pointer-events: none;
+}
+
+.tree-ornament--decorative .tree-ornament__scale {
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes ornament-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tree-gift {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.tree-sparkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+.tree-snow-cap {
+  opacity: 0.9;
+}
+
+.gratitude-tree__vignette {
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .tree-ornament__scale {
+    animation-duration: 0.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gratitude-tree__sway,
+  .tree-star--lit,
+  .tree-sparkle {
+    animation: none !important;
+  }
+}

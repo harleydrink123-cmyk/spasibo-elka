@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.local
+npm-debug.log*
+.DS_Store
+Thumbs.db
+supabase/tests/last-run.log
