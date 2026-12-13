@@ -17,7 +17,6 @@ import type {
   GiveThanksResult,
   PublicBootstrap,
   PublicEmployee,
-  RegisterEmployeeInput,
   UpdateProfileInput,
 } from '../types';
 
@@ -44,7 +43,6 @@ interface AppContextValue {
   refreshBootstrap(): Promise<void>;
   giveThanks(input: GiveThanksInput): Promise<GiveThanksResult>;
   updateProfile(input: UpdateProfileInput): Promise<void>;
-  register(input: RegisterEmployeeInput): Promise<PublicEmployee>;
   showToast(message: string, type?: ToastType): void;
   dismissToast(id: string): void;
 }
@@ -197,15 +195,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const register = useCallback(
-    async (input: RegisterEmployeeInput) => {
-      const employee = await api.registerEmployee(input);
-      await login(employee);
-      return employee;
-    },
-    [login],
-  );
-
   const logout = useCallback(() => {
     clearSession();
     void refreshBootstrap();
@@ -242,7 +231,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       error,
       toasts,
       login,
-      register,
       logout,
       refresh,
       refreshBootstrap,
@@ -260,7 +248,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       error,
       toasts,
       login,
-      register,
       logout,
       refresh,
       refreshBootstrap,

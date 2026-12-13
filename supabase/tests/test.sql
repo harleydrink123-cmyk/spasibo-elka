@@ -493,41 +493,4 @@ select public.test_assert(
   'avatars bucket is public'
 );
 
--- ------------------------------------------------------------
--- Самостоятельная регистрация
--- ------------------------------------------------------------
-
-update public.settings set finale_mode = false;
-
-set role anon;
-select public.test_assert(
-  (public.register_employee(
-    'Новый Коллега',
-    'Стажёр',
-    'Пришёл на ёлку'
-  ) ->> 'fullName') = 'Новый Коллега',
-  'anon can self-register'
-);
-reset role;
-
-select public.test_assert(
-  (public.get_public_bootstrap() ->> 'totalEmployees')::int = 5,
-  'registered employee appears in public bootstrap'
-);
-
-do $$
-begin
-  perform public.register_employee(
-    'Новый Коллега',
-    'Стажёр',
-    'Ещё раз'
-  );
-  raise exception 'FAIL: duplicate registration did not fire';
-exception when others then
-  if sqlerrm not like '%уже есть%' then
-    raise;
-  end if;
-end;
-$$;
-
 select 'ALL TESTS PASSED' as result;
