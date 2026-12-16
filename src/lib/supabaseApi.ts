@@ -20,6 +20,11 @@ import type {
 } from '../types';
 import { requireSupabase } from './supabase';
 import { compressImage } from './image';
+import {
+  rewritePhotoUrls,
+  toCanonicalPhotoUrl,
+  toDisplayPhotoUrl,
+} from './urls';
 
 interface EmployeeRow {
   id: string;
@@ -104,7 +109,7 @@ function mapEmployee(row: EmployeeRow): PublicEmployee {
     fullName: row.full_name,
     position: row.position ?? '',
     about: row.about ?? '',
-    photoUrl: row.photo_url,
+    photoUrl: toDisplayPhotoUrl(row.photo_url),
   };
 }
 
@@ -207,7 +212,7 @@ export const supabaseApi: AppApi = {
     const { data, error } = await client.rpc('get_public_bootstrap');
     if (error) fail(error, 'Не удалось загрузить данные игры.');
     if (!data) throw new Error('Пустой ответ сервера.');
-    return data as PublicBootstrap;
+    return rewritePhotoUrls(data as PublicBootstrap);
   },
 
   async getState(employeeId: string): Promise<AppState> {
@@ -217,7 +222,7 @@ export const supabaseApi: AppApi = {
     });
     if (error) fail(error, 'Не удалось загрузить ёлку.');
     if (!data) throw new Error('Пустой ответ сервера.');
-    return data as AppState;
+    return rewritePhotoUrls(data as AppState);
   },
 
   async getWall(employeeId: string, params: WallParams = {}): Promise<WallResult> {
@@ -242,7 +247,7 @@ export const supabaseApi: AppApi = {
     });
     if (error) fail(error, 'Не удалось загрузить профиль.');
     if (!data) throw new Error('Профиль не найден.');
-    return data as ProfileData;
+    return rewritePhotoUrls(data as ProfileData);
   },
 
   async giveThanks(
@@ -274,7 +279,7 @@ export const supabaseApi: AppApi = {
     });
     if (error) fail(error, 'Не удалось обновить профиль.');
     if (!data) throw new Error('Пустой ответ сервера.');
-    return data as PublicEmployee;
+    return rewritePhotoUrls(data as PublicEmployee);
   },
 
   admin: {
@@ -345,7 +350,7 @@ export const supabaseApi: AppApi = {
           full_name: input.fullName.trim(),
           position: input.position.trim(),
           about: input.about.trim(),
-          photo_url: input.photoUrl,
+          photo_url: toCanonicalPhotoUrl(input.photoUrl),
           is_active: input.isActive,
           sort_order: input.sortOrder,
         })
@@ -374,7 +379,7 @@ export const supabaseApi: AppApi = {
           full_name: input.fullName.trim(),
           position: input.position.trim(),
           about: input.about.trim(),
-          photo_url: input.photoUrl,
+          photo_url: toCanonicalPhotoUrl(input.photoUrl),
           is_active: input.isActive,
           sort_order: input.sortOrder,
         })
@@ -413,7 +418,7 @@ export const supabaseApi: AppApi = {
       });
       if (error) fail(error, 'Не удалось загрузить фото.');
       const { data } = client.storage.from('avatars').getPublicUrl(path);
-      return data.publicUrl;
+      return toDisplayPhotoUrl(data.publicUrl) ?? data.publicUrl;
     },
 
     async bulkCreateEmployees(inputs: BulkEmployeeInput[]): Promise<number> {

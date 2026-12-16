@@ -23,8 +23,11 @@ jobs:
             exit 0
           fi
           curl --fail --silent --show-error \
-            "$SUPABASE_URL/rest/v1/" \
+            --request POST \
+            "$SUPABASE_URL/rest/v1/rpc/get_public_bootstrap" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            --data '{}' \
             > /dev/null
           echo "Supabase is awake."

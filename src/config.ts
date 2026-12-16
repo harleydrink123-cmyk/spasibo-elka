@@ -2,9 +2,15 @@ import type { ApiMode } from './types';
 
 const rawUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const rawCanonicalUrl = import.meta.env.VITE_SUPABASE_CANONICAL_URL as
+  | string
+  | undefined;
 
 export const SUPABASE_URL = rawUrl?.trim() || '';
 export const SUPABASE_ANON_KEY = rawKey?.trim() || '';
+// Original Supabase project URL. Set this when VITE_SUPABASE_URL points to a
+// reverse proxy, so old Storage links in the database can be rewritten.
+export const SUPABASE_CANONICAL_URL = rawCanonicalUrl?.trim() || SUPABASE_URL;
 
 export const IS_SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
